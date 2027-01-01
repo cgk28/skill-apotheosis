@@ -1,4 +1,4 @@
-# HOAN THAN — Workflow, Scoring Model & Trigger Setup
+# Skill Apotheosis — Workflow, Scoring Model & Trigger Setup
 
 ## Table of Contents
 
@@ -10,11 +10,11 @@
 
 ## 1. Triggering After a Skill Runs (Platform Reality)
 
-AICWGW's built-in hook system fires on `command:*`, `session:compact:*`, `agent:bootstrap`, `gateway:startup`, and `message:*` — there is no native `after_skill_run` hook event. HOAN THAN therefore combines two zero-modification mechanisms:
+AICWGW's built-in hook system fires on `command:*`, `session:compact:*`, `agent:bootstrap`, `gateway:startup`, and `message:*` — there is no native `after_skill_run` hook event. Skill Apotheosis therefore combines two zero-modification mechanisms:
 
 1. **Automatic transcript harvesting (`harvest`):** Scans recent session `.jsonl` files for `skills_read` tool calls and direct `SKILL.md` reads, inspects the immediately following turns for tool errors or owner corrections, and appends deduplicated 1-line lessons to `<store>/ledger/<skill>.jsonl`. Run periodically or on demand before `propose`.
 2. **Immediate post-run logging (`log`):** Right after finishing a task that used a skill, the agent appends one short lesson line (`pass`, `struggle`, or `fail`). If the owner wants this habit active across chats, they may opt in by adding a 1-line reminder to their own `AGENTS.md` (never edit `AGENTS.md` without owner permission):
-   - *"After finishing a task with an installed skill, log 1 line with `hoan-than log` if it struggled, failed, or taught a reusable fix."*
+   - *"After finishing a task with an installed skill, log 1 line with `apotheosis log` if it struggled, failed, or taught a reusable fix."*
 
 ## 2. The 6-Dimension 100-Point Rubric
 
