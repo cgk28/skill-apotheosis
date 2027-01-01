@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pure in-process end-to-end self-test for Skill Apotheosis (HOAN THAN) v1.1.1.
+// Pure in-process end-to-end self-test for Skill Apotheosis v1.1.2.
 // Zero subprocesses, zero env reads, zero writes outside the skill directory.
 import fs from 'fs';
 import path from 'path';
@@ -8,7 +8,7 @@ import {
   lintJsSource, lintJsFile, scoreSkill, scanAllSkills, buildInsights,
   benchmarkSkill, logLesson, harvestTranscripts, stageSkill, verifyStaged,
   applyUpgrade, rollbackSkill,
-} from './hoan-than.mjs';
+} from './apotheosis.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(here, '..');
@@ -30,7 +30,7 @@ try {
   fs.mkdirSync(sessionsDir, { recursive: true });
 
   // 1) Regex + nested template literal JS lexer accuracy (zero false positives on self + catches broken JS)
-  const selfLint = lintJsFile(path.join(here, 'hoan-than.mjs'));
+  const selfLint = lintJsFile(path.join(here, 'apotheosis.mjs'));
   const complexJs = [
     'const re = /[)\\]}]/g;',
     'const x = 10 / 2;',
