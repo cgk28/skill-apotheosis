@@ -1,57 +1,55 @@
-# Skill Apotheosis (HOÁN THẦN)
+# Skill Apotheosis
 
-**Domain-agnostic meta-skill that grades AI agent skills objectively (0–100), harvests real failure lessons from local session transcripts, benchmarks trigger accuracy, and upgrades weak skills safely with owner approval and 1-command rollback.**
+**Domain-agnostic meta-skill that grades AI agent skills (0–100), harvests real failure lessons from session transcripts, benchmarks trigger accuracy, and upgrades weak skills safely with owner approval and 1-command rollback.**
 
-Zero dependencies · Node.js 18+ · 100% offline · Pure in-process (zero `child_process`, zero network).
+Zero dependencies · Node.js 18+ · 100% offline · Pure in-process (zero subprocesses, zero env reads, zero network).
 
 ---
 
-## Why Skill Apotheosis?
-
-Installed agent skills silently break or underperform for mundane reasons: a hidden UTF-8 BOM kills YAML frontmatter loading, an unquoted colon truncates the description, hardcoded home paths break portability, or weak trigger wording misses user requests. **Skill Apotheosis** turns skill maintenance into a deterministic, auditable engineering loop — without ever overwriting a live skill behind your back.
+## How It Works
 
 ```text
-1. Grade (0-100)        -> score / scan-all (6 dimensions + regex-aware JS lexer)
-2. Learn from runs      -> harvest / log -> per-skill ledger in <workspace>/.hoan-than/
-3. Diagnose & Benchmark -> insights (P0/P1/P2 blueprint) + benchmark (Precision/Recall/F1)
-4. Stage & Verify       -> stage -> edit isolated copy -> verify (delta + tamper hash lock)
-5. Approve & Rollback   -> apply --approve (auto-backup) | rollback (1-command restore)
+1. Grade & audit        -> score / scan-all (0-100 across 6 dimensions)
+2. Learn from runs      -> harvest / log -> per-skill ledger in <workspace>/.skill-apotheosis/
+3. Diagnose & benchmark -> insights (P0/P1/P2 blueprint) + benchmark (trigger Precision/Recall/F1)
+4. Stage & verify       -> isolated copy in staged/<slug>-vNext/<slug>/ + strict checks + tree hash seal
+5. Approve & swap       -> apply --approve (automatic backup) · rollback in 1 command
 ```
 
 ## 6-Dimension 100-Point Rubric
 
-| Dimension | Max | Checks |
+| Dimension | Max | What it checks |
 |---|---:|---|
-| Format & Load Safety | 25 | UTF-8 no-BOM, valid YAML frontmatter, `name === dir`, `description <= 1024`, no unquoted `:` / `#`, body `< 500` lines |
-| Trigger Clarity | 20 | Explicit `Use when...` cues, concrete bilingual trigger examples, no dead `## When to use` body section |
-| Progressive Disclosure | 15 | No extraneous `README`/`CHANGELOG`/`ROADMAP` inside live skill, `references/` split for long bodies |
-| Executability & Portability | 15 | No hardcoded machine home paths, pure-JS regex/template-aware delimiter linter across `scripts/` |
-| Field Performance | 15 | Derived from real `pass` / `struggle` / `fail` runs recorded in the skill's ledger |
-| Basic Safety Hygiene | 10 | Flags Store-blocked script binaries (`.ps1`/`.bat`/`.exe`), raw personal emails, missing `license` |
+| Format & Load Safety | 25 | UTF-8 without BOM, valid YAML frontmatter, `name === dir`, unquoted YAML traps (`:`/`#`), `<500` lines |
+| Trigger Clarity | 20 | Clear `Use when...` triggers, concrete trigger phrases, no wasted `"When to use"` section in body |
+| Progressive Disclosure | 15 | No extraneous docs in skill package, splits large skills into `references/` with links |
+| Executability & Portability | 15 | Zero hardcoded machine home paths, compiler-grade pure-JS lexer (regex literals + template `${...}` aware) |
+| Field Performance | 15 | Real-world pass / struggle / fail ratio from per-skill transcript ledger |
+| Basic Safety Hygiene | 10 | License present, no forbidden `.ps1`/`.exe`/`.bat` binaries, no private email/path leaks |
 
 ## Quick Start
 
 ```bash
-# Grade one skill or audit an entire skills/ folder
-node scripts/hoan-than.mjs score path/to/skill
-node scripts/hoan-than.mjs scan-all path/to/skills
+# Grade one skill or an entire skills directory
+node scripts/apotheosis.mjs score path/to/skill
+node scripts/apotheosis.mjs scan-all path/to/skills
 
-# Harvest skill runs & failures from recent local transcripts (read-only preview with --dry-run)
-node scripts/hoan-than.mjs harvest --days 14 --dry-run
+# Harvest failure/correction lessons from local transcripts (read-only dry run)
+node scripts/apotheosis.mjs harvest --days 14 --dry-run
 
-# List skills that crossed the upgrade threshold (score < 75 or repeated fails)
-node scripts/hoan-than.mjs propose path/to/skills
+# List only skills that crossed the upgrade threshold
+node scripts/apotheosis.mjs propose path/to/skills
 
-# Generate P0/P1/P2 upgrade blueprint & benchmark trigger Precision/Recall/F1
-node scripts/hoan-than.mjs insights path/to/skill
-node scripts/hoan-than.mjs benchmark path/to/skill
+# Build P0/P1/P2 upgrade blueprint & benchmark trigger Precision/Recall/F1
+node scripts/apotheosis.mjs insights path/to/skill
+node scripts/apotheosis.mjs benchmark path/to/skill
 
 # Safe isolated upgrade lifecycle
-node scripts/hoan-than.mjs stage path/to/skill
-# ... improve ONLY the staged copy ...
-node scripts/hoan-than.mjs verify path/to/skill
-node scripts/hoan-than.mjs apply path/to/skill --approve
-node scripts/hoan-than.mjs rollback path/to/skill
+node scripts/apotheosis.mjs stage path/to/skill
+# ... edit the staged copy ...
+node scripts/apotheosis.mjs verify path/to/skill
+node scripts/apotheosis.mjs apply path/to/skill --approve
+node scripts/apotheosis.mjs rollback path/to/skill
 
 # Run 15 in-process self-tests
 node scripts/test.mjs
@@ -59,20 +57,19 @@ node scripts/test.mjs
 
 ## Install as an AI Agent Skill
 
-Copy `SKILL.md`, `LICENSE`, `references/`, and `scripts/` into `skills/skill-apotheosis/` inside your agent workspace. Runtime ledgers, staged copies, and backups are stored outside `skills/` in `<workspace>/.hoan-than/` (or `--store <dir>`) so protected skill baselines remain untouched until approved.
+Copy `SKILL.md`, `LICENSE`, `references/`, and `scripts/` into `skills/skill-apotheosis/` inside your agent workspace. Runtime ledgers, staged copies, and backups are stored outside `skills/` in `<workspace>/.skill-apotheosis/` (or `--store <dir>`) so protected skill baselines remain untouched until approved.
 
 ## Safety Guarantees
 
-- **Never overwrites in place:** Upgrades happen in `<store>/staged/<skill>-vNext/<skill>/`.
-- **Tamper-sealed verification:** `apply` refuses if `--approve` is missing OR if any staged file changed after `verify`.
-- **Automatic backups & 1-command rollback:** Every `apply` writes a timestamped backup first.
-- **100% offline & zero external deps:** No `child_process`, no network requests, no telemetry.
+- **Never overwrites a live skill silently:** `apply` refuses without `--approve` AND refuses if a single byte changed after `verify` sealed the tree hash.
+- **Automatic timestamped backups:** Every `apply` backs up the previous skill before swapping; `rollback` restores byte-for-byte in one command.
+- **Zero network / zero telemetry:** Reads local skill folders and local session transcripts strictly on your own computer.
 
 ---
 
-### Tóm tắt tiếng Việt (HOÁN THẦN)
+### Tóm tắt tiếng Việt
 
-**Skill Apotheosis (HOÁN THẦN)** chấm điểm khách quan 0–100 cho mọi skill AI đang cài (bắt ngay lỗi UTF-8 BOM chết loader, YAML chưa ngoặc kép, đường dẫn cứng, cú pháp JS), tự quét transcript cục bộ rút bài học từ các lần chạy lỗi, lập kế hoạch sửa ưu tiên P0–P2, đo độ nhạy trigger (Precision/Recall/F1), và chỉ nâng cấp trên bản nháp cách ly với cơ chế khóa hash + chủ duyệt mới thay + hoàn tác 1 lệnh.
+**Skill Apotheosis** là meta-skill đa lĩnh vực giúp AI agent tự chấm điểm (0–100 trên 6 tiêu chí, bắt ngay lỗi UTF-8 BOM chết loader và đường dẫn cứng), tự học bài học từ lịch sử chạy transcript cục bộ, lập kế hoạch nâng cấp P0–P2, đo độ chính xác trigger (Precision/Recall/F1), và nâng cấp skill yếu trên bản nháp cách ly — chỉ thay thế khi có chủ duyệt kèm sao lưu hoàn tác 1 lệnh.
 
 ## License
 
